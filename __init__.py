@@ -1,4 +1,4 @@
-"""comfyui-ref-gallery: browse a personal reference library and output an IMAGE.
+"""CQ comfyui-ref-gallery: browse a personal reference library and output an IMAGE.
 
 Zero bundled artwork. Images are added only through user upload or a user-pointed
 local folder. Code is MIT; any images a user imports keep their own rights.
@@ -30,7 +30,7 @@ def _tensor_from(path) -> tuple[torch.Tensor, int, int]:
     return tensor, width, height
 
 
-class RefGallery:
+class CQRefGallery:
     """Pick one image from the personal library by ID."""
 
     @classmethod
@@ -55,7 +55,7 @@ class RefGallery:
     RETURN_TYPES = ("IMAGE", "INT", "INT", "STRING", "STRING", "STRING")
     RETURN_NAMES = ("image", "width", "height", "image_id", "name", "description")
     FUNCTION = "load_image"
-    CATEGORY = "image/Ref Gallery"
+    CATEGORY = "image/CQ Ref Gallery"
     DESCRIPTION = "个人参考图库：从图库选图，或加载本机任意位置的图片，输出 IMAGE。"
 
     @classmethod
@@ -107,7 +107,7 @@ class RefGallery:
         return (tensor, width, height, image_id, record["name"], description)
 
 
-class RandomRefGallery(RefGallery):
+class CQRandomRefGallery(CQRefGallery):
     """Draw a random image each run; optional dice preview and lock."""
 
     @classmethod
@@ -226,8 +226,8 @@ async def random_route(request):
     try:
         category = request.query.get("category", "all")
         exclude = request.query.get("exclude_id", "")
-        pool = [r for r in RandomRefGallery._candidates(category) if r["id"] != exclude] or \
-               RandomRefGallery._candidates(category)
+        pool = [r for r in CQRandomRefGallery._candidates(category) if r["id"] != exclude] or \
+               CQRandomRefGallery._candidates(category)
         picked = random.choice(pool)
         return web.json_response({"id": picked["id"], "name": picked["name"]},
                                  headers={"Cache-Control": "no-store"})
@@ -371,12 +371,12 @@ async def import_folder_route(request):
 
 
 NODE_CLASS_MAPPINGS = {
-    "RefGallery": RefGallery,
-    "RandomRefGallery": RandomRefGallery,
+    "CQ_RefGallery": CQRefGallery,
+    "CQ_RandomRefGallery": CQRandomRefGallery,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "RefGallery": "参考图库 Ref Gallery",
-    "RandomRefGallery": "随机参考图 Random Ref",
+    "CQ_RefGallery": "CQ 参考图库 Ref Gallery",
+    "CQ_RandomRefGallery": "CQ 随机参考图 Random Ref",
 }
 WEB_DIRECTORY = "./web"
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]

@@ -14,7 +14,7 @@ function wireGalleryNode(nodeType, nodeData) {
   nodeType.prototype.onNodeCreated = function () {
     created?.apply(this, arguments);
     const node = this;
-    const isRandom = nodeData.name === "RandomRefGallery";
+    const isRandom = nodeData.name === "CQ_RandomRefGallery";
     const idWidget = node.widgets.find((w) => w.name === "image_id");
     const localWidget = node.widgets.find((w) => w.name === "local_path");
     if (!idWidget || !localWidget) return;
@@ -231,9 +231,9 @@ function wireGalleryNode(nodeType, nodeData) {
 }
 
 app.registerExtension({
-  name: "comfyui-ref-gallery.browser",
+  name: "CQ.comfyui-ref-gallery.browser",
   async beforeRegisterNodeDef(nodeType, nodeData) {
-    if (nodeData.name === "RefGallery" || nodeData.name === "RandomRefGallery") {
+    if (nodeData.name === "CQ_RefGallery" || nodeData.name === "CQ_RandomRefGallery") {
       wireGalleryNode(nodeType, nodeData);
     }
   },

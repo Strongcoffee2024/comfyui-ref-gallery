@@ -1,4 +1,4 @@
-# comfyui-ref-gallery · 个人参考图库节点
+# CQ comfyui-ref-gallery · 个人参考图库节点
 
 ComfyUI 自定义节点：**两种取图方式——从持久化图库选图，或直接加载本机任意位置的图片 → 输出 IMAGE 张量给工作流**。
 
@@ -19,14 +19,14 @@ ComfyUI 自定义节点：**两种取图方式——从持久化图库选图，�
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/Strongcoffee2024/comfyui-ref-gallery.git comfyui-ref-gallery
+git clone https://github.com/Strongcoffee2024/comfyui-ref-gallery.git CQ-comfyui-ref-gallery
 ```
 
 重启 ComfyUI，刷新浏览器。唯一依赖是 ComfyUI 自带的 Pillow / NumPy / PyTorch / aiohttp，无需 `pip install`。
 
 ## 使用
 
-1. 画布右键 → **image / Ref Gallery** → 添加「参考图库 Ref Gallery」或「随机参考图 Random Ref」。
+1. 画布右键 → **image / CQ Ref Gallery** → 添加「CQ 参考图库 Ref Gallery」或「CQ 随机参考图 Random Ref」。
 2. 两种取图方式，按需选一个：
    - **从图库选**：点「浏览参考图库」→ 上传图片或导入文件夹 → 选中图片 → 「使用选中图片」。图片会复制进图库。
    - **从电脑选**：点「从电脑选择图片（像 Load Image）」→ 在系统弹出的文件框里选图（可多选）→ 自动上传并加载。多张时点预览下方的缩略图切换。
