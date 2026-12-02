@@ -19,6 +19,10 @@ function wireGalleryNode(nodeType, nodeData) {
     const localWidget = node.widgets.find((w) => w.name === "local_path");
     if (!idWidget || !localWidget) return;
 
+    // Mark as an image node so ComfyUI's global paste handler routes clipboard
+    // images (Ctrl+V from another image node) to this node's pasteFiles().
+    node.previewMediaType = "image";
+
     let dialog = null, frame = null;
 
     const previewBox = document.createElement("div");
@@ -149,18 +153,23 @@ function wireGalleryNode(nodeType, nodeData) {
     pickLocal.style.cssText = "width:100%;height:36px;border:1px solid #b9c9bf;border-radius:6px;background:#fff;color:#244133;cursor:pointer;font:12px sans-serif;";
     pickLocal.onclick = () => { fileInput.value = ""; fileInput.click(); };
 
-    fileInput.addEventListener("change", async () => {
-      const files = Array.from(fileInput.files || []);
-      if (!files.length) return;
+    // Shared by the file picker and by ComfyUI's Ctrl+V paste handler.
+    // Returns true when at least one image was uploaded and applied.
+    let uploading = false;
+    async function uploadFiles(files, statusTarget) {
+      const list = Array.from(files || []).filter((f) => f && /^image\//.test(f.type || ""));
+      if (!list.length || uploading) return false;
+      uploading = true;
+      const target = statusTarget || pickLocal;
       const old = pickLocal.textContent;
       pickLocal.disabled = true;
-      pickLocal.textContent = `上传中… 0/${files.length}`;
+      target.textContent = `上传中… 0/${list.length}`;
       let done = 0;
       const paths = [];
-      for (const file of files) {
+      for (const file of list) {
         try {
           const form = new FormData();
-          form.append("image", file, file.name);
+          form.append("image", file, file.name || "pasted.png");
           const res = await fetch(api.apiURL("/ref_gallery/pick"), { method: "POST", body: form });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "上传失败");
@@ -168,10 +177,11 @@ function wireGalleryNode(nodeType, nodeData) {
         } catch (err) {
           pickLocal.textContent = "上传失败：" + err.message;
           setTimeout(() => { pickLocal.textContent = old; pickLocal.disabled = false; }, 2500);
-          return;
+          uploading = false;
+          return false;
         }
         done += 1;
-        pickLocal.textContent = `上传中… ${done}/${files.length}`;
+        target.textContent = `上传中… ${done}/${list.length}`;
       }
       pickedPaths.length = 0;
       pickedPaths.push(...paths);
@@ -186,7 +196,19 @@ function wireGalleryNode(nodeType, nodeData) {
       renderPickedStrip();
       pickLocal.textContent = old;
       pickLocal.disabled = false;
+      uploading = false;
+      return paths.length > 0;
+    }
+
+    fileInput.addEventListener("change", () => {
+      void uploadFiles(fileInput.files, pickLocal);
     });
+
+    // ComfyUI calls this when the user pastes clipboard images while this node
+    // is selected (Ctrl+V, e.g. copying an image from another image node).
+    node.pasteFiles = function (files) {
+      void uploadFiles(files, pickLocal);
+    };
 
     const toolbar = document.createElement("div");
     toolbar.style.cssText = "width:100%;display:flex;gap:6px;flex-direction:column;";
@@ -223,7 +245,12 @@ function wireGalleryNode(nodeType, nodeData) {
     const configured = node.onConfigure;
     node.onConfigure = function (config) { configured?.apply(this, arguments); updatePreview(); };
     const removed = node.onRemoved;
-    node.onRemoved = function () { close(); fileInput.remove(); removed?.apply(this, arguments); };
+    node.onRemoved = function () {
+      node.pasteFiles = undefined;
+      close();
+      fileInput.remove();
+      removed?.apply(this, arguments);
+    };
 
     node.setSize([380, isRandom ? 540 : 500]);
     updatePreview();
